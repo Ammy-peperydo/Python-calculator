@@ -1,0 +1,258 @@
+import turtle, math, random
+
+# Maze Game using Turtle graphics.
+# The player moves through a grid-based maze.
+# Walls are defined by the level map and the player cannot move through them.
+# The goal is to collect treasure and avoid enemies.
+#
+# Controls:
+# - Arrow keys: move the player up/down/left/right
+#
+sc = turtle.Screen()
+sc.title("Maze Game")
+sc.bgcolor("green")
+sc.setup(width=700, height=700)
+sc.tracer(0)
+
+#turtle.register_shape("wizard_right.gif")
+#turtle.register_shape("wizard_left.gif")
+#turtle.register_shape("wall.gif")
+#turtle.register_shape("tresure.gif")
+#turtle.register_shape("enemy.gif")
+
+class Pen(turtle.Turtle):
+    def __init__(self):
+        turtle.Turtle.__init__(self)
+        self.shape("square")
+        self.color("white")
+        self.penup()
+        self.speed(0)
+        self.goto(0, 0)
+
+# Pen is used only to draw the maze walls on the screen.
+# It does not move during gameplay after the maze is created.
+class Player(turtle.Turtle):
+    def __init__(self):
+        turtle.Turtle.__init__(self)
+        self.shape("circle")
+        self.color("black")
+        self.penup()
+        self.speed(0)
+        self.gold = 0
+    
+    # Movement methods check the next square against the walls list.
+    def go_up(self):
+        if (player.xcor(), player.ycor() + 24) not in walls:
+            self.goto(self.xcor(), self.ycor() + 24)
+    def go_down(self):
+        if (player.xcor(), player.ycor() - 24) not in walls:
+            self.goto(self.xcor(), self.ycor() - 24)
+    def go_left(self):
+        #self.shape("wizard_left.gif")
+        if (player.xcor() - 24, player.ycor()) not in walls:
+            self.goto(self.xcor() - 24, self.ycor())
+    def go_right(self):
+        if (player.xcor() + 24, player.ycor()) not in walls:
+            self.goto(self.xcor() + 24, self.ycor())
+
+    def is_collision(self, other):
+        a = self.xcor() - other.xcor()
+        b = self.ycor() - other.ycor()
+        distance = math.sqrt((a ** 2) + (b ** 2))
+        if distance < 5:
+            return True
+        else:
+            return False
+        
+player = Player()
+class Score1(turtle.Turtle):
+    def __init__(self):
+        turtle.Turtle.__init__(self)
+        self.color("white")
+        self.penup()
+        self.speed(0)
+        self.goto(-500, 290) 
+        self.clear() 
+        self.write("Player's Gold : {}".format(player.gold), align="left", font=("courier", 24, "normal"))
+
+# Score2 is a separate turtle that displays the death message when the player collides with an enemy.
+class Score2(turtle.Turtle):
+    def __init__(self):
+        turtle.Turtle.__init__(self)
+        self.color("white")
+        self.penup()
+        self.speed(0)
+        self.goto(0, 290) 
+        self.clear()  
+        self.write("You died", align="center", font=("courier", 24, "normal"))
+
+class Tresure(turtle.Turtle):
+    def __init__(self, x, y):
+        turtle.Turtle.__init__(self)
+        self.shape("square")
+        self.color("yellow")
+        self.penup()
+        self.speed(0)
+        self.goto(x, y)
+        self.gold = 200
+    def destroy_gold(self):
+        self.goto(2000, 2000)
+        self.hideturtle()
+
+
+    
+
+class Enemy(turtle.Turtle):
+    def __init__(self, x, y):
+        turtle.Turtle.__init__(self)
+        self.shape("circle")
+        self.color("red")
+        self.penup()
+        self.speed(0)
+        self.gold = 25
+        self.direction = random.choice(["Up", "Down", "Left", "Right"])
+        self.goto(x, y)
+    def move(self):
+        if self.direction == "Up":
+            dx = 0
+            dy = 24
+        elif self.direction == "Down":
+            dx = 0
+            dy = -24
+        elif self.direction == "Left":
+            #self.shape("enemy_left.gif")
+            dx = -24
+            dy = 0
+        elif self.direction == "Right":
+            dx = 24
+            dy = 0
+        else:
+            dy = 0
+            dx = 0
+
+            
+            move_x, move_y
+        if self.is_close(player):
+            if player.xcor() < self.xcor():
+                self.direction = "Left"
+            elif player.xcor() > self.xcor():
+                self.direction = "Right"
+            elif player.ycor() < self.ycor():
+                self.direction = "Down"
+            elif player.ycor() > self.ycor():
+                self.direction = "Up"
+
+        move_x = self.xcor() + dx
+        move_y = self.ycor() + dy
+
+        if (move_x, move_y) not in walls:
+            self.goto(move_x, move_y)
+        else:
+            self.direction = random.choice(["Up", "Down", "Right","Left"])
+        turtle.ontimer(self.move, random.randint(100, 300))
+
+    def is_close(self, other):
+        a = self.xcor() - other.xcor()
+        b = self.ycor() - other.ycor()
+        distance = math.sqrt((a ** 2) + (b ** 2))
+        if distance < 75:
+            return True
+        else:
+            return False
+
+
+    def destroy_enemy(self):
+        self.goto(2000, 2000)
+        self.hideturtle()           
+# Level maps define the maze layout using characters.
+# s = wall, P = player start, t = treasure, e = enemy.
+Levels = [""]
+Level_1 =[
+"sssssssssssssssssssssssss",
+"sssssP  st     sssss  sss",
+"sssss   sss   ssss tsssss",
+"sssss    sse  sss    ssss",
+"ssssssss     ss       sss",
+"ssssss    ssss e      sss",
+"ssssss   ss      ssssssss",
+"ssssss   ss   tssssssssss",
+"ssss        e sssssssssss",
+"ssss t    sssssssssssssss",
+"sssssss   sssssssssssssss",
+"sssssss     sssssssssssss",
+"sssssss       sssssssssss",
+"sssssss   ss    sssssssss",
+"sssssss   ss   ssssssssss",
+"sssssss   ss    sssssssss",
+"sssssss   ss     ssssssss",
+"ssssse    sssssssssssssss",
+"sssss t   sss      ssssss",
+"ssssssss       sss e    s",
+"ssssssssssss     ssssssss",
+"ssssssssssss     ssssssss",
+"ssssssssssssss   ssssssss",
+"sssssssssssssssssssssssss",
+]
+
+tresures = []
+enemies = []
+Levels.append(Level_1)
+# set up level
+# The setup function reads the text map and creates the maze objects.
+def setup_maze(Level):
+    for y in range(len(Level)):
+        for x in range(len(Level[y])):
+            characters = Level[y][x]
+            screen_x = -288 + (x * 24)                       
+            screen_y = 288 - (y * 24)
+
+            if (characters =="s"):
+                pen.goto(screen_x, screen_y)
+                pen.shape("square")
+                pen.stamp()
+                walls.append((screen_x, screen_y))
+            if (characters =="P"):
+                player.goto(screen_x, screen_y)
+            if (characters =="t"):
+                tresures.append(Tresure(screen_x, screen_y))
+            if (characters == "e"):
+                enemies.append(Enemy(screen_x, screen_y))
+pen = Pen()
+score1 = Score1()
+score2 = Score2()
+
+walls = []
+setup_maze(Levels[1])
+                
+
+turtle.listen()
+turtle.onkeypress(player.go_up, "Up") 
+turtle.onkeypress(player.go_down, "Down")
+turtle.onkeypress(player.go_left, "Left")
+turtle.onkeypress(player.go_right, "Right")
+
+# Start enemy movement timers and begin the game loop.
+sc.tracer(0)
+for enemy in enemies:
+    turtle.ontimer(enemy.move,  250)
+while True:
+
+    for tresure in tresures:
+        if player.is_collision(tresure):
+            player.gold += tresure.gold
+            score1.clear()
+            score1.write("Player's Gold : {}".format(player.gold), align="left", font=("courier", 24, "normal"))
+            tresure.destroy_gold()
+            tresures.remove(tresure)
+
+    for enemy in enemies:
+        if player.is_collision(enemy):
+            player.gold -= enemy.gold
+            score1.clear()        
+            score1.write("Player's Gold : {}".format(player.gold), align="Left", font=("courier", 24, "normal"))
+            score2.clear()
+            score2.write("You died", align="center", font=("courier", 24, "normal"))
+            enemy.destroy_enemy()
+            enemies.remove(enemy)
+    sc.update()
+       
